@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>搜尋</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#ffffff; --text:#202124; --muted:#5f6368; --input-bg:#fff; --shadow: rgba(60,64,67,0.15);
+  }
+  html,body{height:100%; margin:0; background:var(--bg); color:var(--text); font-family: "Google Sans", "Noto Sans TC", Arial, sans-serif;}
+  .wrap{min-height:100vh; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:28px;}
+  .logo{font-weight:700; font-size:56px; letter-spacing:2px; display:flex; gap:6px; align-items:center;}
+  /* Google-ish colored dots for a subtle logo */
+  .g-dot{width:18px;height:18px;border-radius:50%;}
+  .g-dot.c1{background:#4285F4;} .g-dot.c2{background:#EA4335;} .g-dot.c3{background:#FBBC05;} .g-dot.c4{background:#34A853;}
+  form {width:60%; min-width:320px; max-width:760px; display:flex; justify-content:center;}
+  .searchbox{width:100%; display:flex; align-items:center; border-radius:24px; padding:8px 14px; box-shadow:0 1px 6px var(--shadow); background:var(--input-bg); border: 1px solid rgba(0,0,0,0.06);}
+  .searchbox input{flex:1; border:0; outline:0; font-size:18px;padding:12px 8px; background:transparent; color:var(--text);}
+  .searchbox button{border:0;background:none;padding:8px 12px;font-size:16px;color:var(--muted); cursor:pointer;}
+  .buttons{display:flex; gap:12px;}
+  .plain-btn{padding:10px 18px;border-radius:4px;border:1px solid rgba(0,0,0,0.08); background:#f8f9fa; cursor:pointer;}
+  .plain-btn:hover{box-shadow:0 1px 2px rgba(0,0,0,0.06);}
+  .footer{position:fixed;bottom:18px;left:0;right:0;text-align:center;color:var(--muted);font-size:13px;}
+  @media (max-width:520px){
+    .logo{font-size:36px}
+    form{width:86%}
+  }
+</style>
+</head>
+<body>
+  <main class="wrap" role="main" aria-labelledby="title">
+    <div id="title" class="logo" aria-hidden="true">
+      <span class="g-dot c1"></span>
+      <span class="g-dot c2"></span>
+      <span class="g-dot c3"></span>
+      <span class="g-dot c4"></span>
+    </div>
+
+    <form id="searchForm" action="https://www.google.com/search" method="GET" role="search" autocomplete="off">
+      <div class="searchbox" id="searchbox">
+        <input id="q" name="q" type="search" placeholder="在 Google 上搜尋或輸入網址" aria-label="搜尋" autocomplete="off" inputmode="search" autocapitalize="off" spellcheck="false" />
+        <button type="submit" aria-label="搜尋">搜尋</button>
+      </div>
+    </form>
+
+    <div class="buttons" aria-hidden="true">
+      <button class="plain-btn" onclick="window.location.href='https://mail.google.com'">Gmail</button>
+      <button class="plain-btn" onclick="window.location.href='https://www.youtube.com'">YouTube</button>
+      <button class="plain-btn" onclick="window.location.href='https://chat.openai.com'">ChatGPT</button>
+    </div>
+  </main>
+
+  <div class="footer">自訂新分頁 • 已設定自動聚焦</div>
+
+<script>
+(function(){
+  const input = document.getElementById('q');
+  // 初次載入強制 focus（短延遲避免被其他元件搶）
+  function focusInput() {
+    try { input.focus({preventScroll:true}); input.select(); } catch(e){ input.focus(); }
+  }
+  // 盡量在可見時 focus
+  window.addEventListener('load', ()=> setTimeout(focusInput, 60));
+  // 當頁面可見性改變（切換分頁再回來）時重新 focus
+  document.addEventListener('visibilitychange', ()=> { if(!document.hidden) setTimeout(focusInput, 30); });
+  // 若輸入框失焦，但使用者非刻意點擊網址列，嘗試恢復（避免在使用者手動切換焦點時搞亂）
+  input.addEventListener('blur', (e)=>{
+    // 如果失去焦點是因為 window blur（整個視窗失去焦點），在回來時再 focus
+    // 延遲檢查 activeElement 避免 race
+    setTimeout(()=> {
+      const ae = document.activeElement;
+      if(ae && (ae === document.body || ae === document.documentElement)) {
+        focusInput();
+      }
+    }, 50);
+  });
+
+  // 支援 Enter，保持 GET q
+  document.getElementById('searchForm').addEventListener('submit', function(){
+    // nothing extra needed — form 會導到 google search
+  });
+})();
+</script>
+</body>
+</html>
